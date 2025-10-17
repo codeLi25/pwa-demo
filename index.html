@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Demo</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Para iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="PWA Demo">
+  <link rel="apple-touch-icon" href="img/icons/icon-192x192.png">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <h1>🚀 Bienvenido a tu PWA</h1>
+  <p>Esta app puede instalarse en tu celular 📱</p>
+
+  <div id="install-container"></div>
+
+  <script>
+  // Registrar el Service Worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js")
+    .then(() => console.log("✅ Service Worker registrado"))
+    .catch(err => console.error("❌ Error al registrar el Service Worker:", err));
+  }
+
+  // Mostrar botón "Instalar App"
+  let deferredPrompt;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    const container = document.getElementById("install-container");
+    const btn = document.createElement("button");
+    btn.textContent = "📲 Instalar App";
+    btn.className = "install-btn";
+    container.appendChild(btn);
+
+    btn.addEventListener("click", async () => {
+      btn.remove();
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") console.log("App instalada ✅");
+      else console.log("Instalación cancelada ❌");
+      deferredPrompt = null;
+    });
+  });
+  </script>
+</body>
+</html>
